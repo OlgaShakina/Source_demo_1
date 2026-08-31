@@ -1,5 +1,5 @@
-import io.github.bonigarcia.wdm.WebDriverManager;
-import org.openqa.selenium.By;
+package tests;
+
 import org.testng.annotations.Test;
 
 import static org.testng.Assert.assertEquals;
@@ -7,81 +7,66 @@ import static org.testng.Assert.assertTrue;
 
 public class LoginTest extends BaseTest {
     @Test
-    public void lockedUserTest() throws InterruptedException {
-        System.setProperty("webdriver.chrome.driver", "src/test/resources/chrome-mac-arm64");
-        //Thread.sleep(2000);
-        WebDriverManager.chromedriver().setup();
-        System.out.println("Title: " + driver.getTitle());
-        driver.findElement(By.cssSelector("[placeholder='Username']")).sendKeys("locked_out_user");
-        driver.findElement(By.cssSelector("[placeholder='Password']")).sendKeys("secret_sauce");
-        driver.findElement(By.cssSelector("[data-test='login-button']")).click();
-        Thread.sleep(2000);
-        boolean isVisible = driver.findElement(By.cssSelector("[data-test='error']")).isDisplayed();
-        String errorText = driver.findElement(By.cssSelector("[data-test='error']")).getText();
+    public void lockedUserTest() {
+        loginPage.open();
+        loginPage.login("locked_out_user", "secret_sauce");
 
-        assertTrue(isVisible);
+        boolean isVisible = loginPage.isErrorVisible();
+        String errorText = loginPage.getErrorText();
+
+        assertTrue(isVisible, "Error message does not appear");
         assertEquals(errorText, "Epic sadface: Sorry, this user has been locked out.");
 
     }
 
     @Test
     public void correctUserTest() {
-        System.setProperty("webdriver.chrome.driver", "src/test/resources/chrome-mac-arm64");
-        WebDriverManager.chromedriver().setup();
-        System.out.println("Title: " + driver.getTitle());
-        driver.findElement(By.cssSelector("[placeholder='Username']")).sendKeys("standart_user");
-        driver.findElement(By.cssSelector("[placeholder='Password']")).sendKeys("secret_sauce");
-        driver.findElement(By.id("login-button")).click();
+        loginPage.open();
+        loginPage.login("standard_user", "secret_sauce");
 
-        boolean pageTitleVisible = driver.findElement(By.cssSelector("[data-test='error']")).isDisplayed();
-        assertTrue(pageTitleVisible, "Error message does not appear");
+        boolean pageTitleVisible = productsPage.isPageTitleVisible();
+        assertTrue(pageTitleVisible);
+        assertEquals(productsPage.getPageTitle(), "Products");
     }
 
     @Test
-    public void invalidPasswordTest() {
-        WebDriverManager.chromedriver().setup();
+    public void wrongUserTest() {
+        loginPage.open();
+        loginPage.login("wrong_user", "wrong_password");
 
-        driver.findElement(By.cssSelector("[placeholder='Username']")).sendKeys("locked_out_user");
-        driver.findElement(By.cssSelector("[placeholder='Password']")).sendKeys("wrong_password");
-        driver.findElement(By.cssSelector("[data-test='login-button']")).click();
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
 
-        boolean errorVisible = driver.findElement(By.cssSelector("[data-test='error']")).isDisplayed();
-
-        String errorText = driver.findElement(By.cssSelector("[data-test='error']")).getText();
-
-        assertTrue(errorVisible, "Error message should be visible");
-        assertEquals(errorText, "Epic sadface: Username and password do not match any user in this service");
+        assertTrue(loginPage.isErrorVisible(), "Error message should be visible");
+        assertEquals(loginPage.getErrorText(), "Epic sadface: Username and password do not match any user in this service");
     }
 
     @Test
     public void emptyPasswordTest() {
-        WebDriverManager.chromedriver().setup();
+        loginPage.open();
+        loginPage.login("standard_user", "");
 
-        driver.findElement(By.cssSelector("[placeholder='Username']")).sendKeys("standard_user");
-        driver.findElement(By.cssSelector("[placeholder='Password']")).sendKeys("");
-        driver.findElement(By.cssSelector("[data-test='login-button']")).click();
+        boolean isVisible = loginPage.isErrorVisible();
 
-        boolean errorVisible = driver.findElement(By.cssSelector("[data-test='error']")).isDisplayed();
+        String errorText = loginPage.getErrorText();
 
-        String errorText = driver.findElement(By.cssSelector("[data-test='error']")).getText();
-
-        assertTrue(errorVisible, "Error message should be visible");
+        assertTrue(isVisible, "Error message should be visible");
         assertEquals(errorText, "Epic sadface: Password is required");
     }
 
     @Test
     public void nonExistentUserTest() {
-        WebDriverManager.chromedriver().setup();
+        loginPage.open();
+        loginPage.login("non-existent_user", "non-existent_password");
 
-        driver.findElement(By.cssSelector("[placeholder='Username']")).sendKeys("non-existent_user");
-        driver.findElement(By.cssSelector("[placeholder='Password']")).sendKeys("non-existent_password");
-        driver.findElement(By.cssSelector("[data-test='login-button']")).click();
+        boolean isVisible = loginPage.isErrorVisible();
 
-        boolean errorVisible = driver.findElement(By.cssSelector("[data-test='error']")).isDisplayed();
+        String errorText = loginPage.getErrorText();
 
-        String errorText = driver.findElement(By.cssSelector("[data-test='Epic sadface: Username is required']")).getText();
-
-        assertTrue(errorVisible, "Error message should be visible");
-        assertEquals(errorText, "Epic sadface: Password is required");
+        assertTrue(isVisible, "Error message should be visible");
+        assertEquals(errorText, "Epic sadface: Username and password do not match any user in this service");
     }
 }
