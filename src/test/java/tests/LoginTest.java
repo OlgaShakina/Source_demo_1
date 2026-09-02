@@ -58,15 +58,15 @@ public class LoginTest extends BaseTest {
     }
 
     @Test
-    public void nonExistentUserTest() {
+    public void emptyUserTest() {
         loginPage.open();
-        loginPage.login("non-existent_user", "non-existent_password");
+        loginPage.login("", "secret_sauce");
 
         boolean isVisible = loginPage.isErrorVisible();
 
         String errorText = loginPage.getErrorText();
 
         assertTrue(isVisible, "Error message should be visible");
-        assertEquals(errorText, "Epic sadface: Username and password do not match any user in this service");
+        assertEquals(errorText, "Epic sadface: Username is required");
     }
 }
