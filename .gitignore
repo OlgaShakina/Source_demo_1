@@ -1,0 +1,9 @@
+target/
+.idea/
+build/
+*.iml
+*.xml
+src/test/resources/chrome-mac-arm64/
+*.exe
+*.dmg
+*.pkg
